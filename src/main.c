@@ -2682,6 +2682,22 @@ static void action_wikipedia_search(GSimpleAction *a, GVariant *p, gpointer u) {
                            url, GDK_CURRENT_TIME, NULL);
     g_free(url); g_free(esc); g_free(word);
 }
+/* Window > New Window: a separate instance without the session, exactly as
+ * the official build's action_new_window does (`<self> -multiInst
+ * -nosession`). It can receive opened files through instance_router.c. */
+static void action_new_window(GSimpleAction *a, GVariant *p, gpointer u) {
+    (void)a;(void)p;(void)u;
+    char self[PATH_MAX];
+    ssize_t n = readlink("/proc/self/exe", self, sizeof(self) - 1);
+    if (n <= 0) return;
+    self[n] = '\0';
+    const char *argv[] = { self, "-multiInst", "-nosession", NULL };
+    GError *err = NULL;
+    if (!g_spawn_async(NULL, (gchar **)argv, NULL, G_SPAWN_DEFAULT, NULL, NULL, NULL, &err)) {
+        g_warning("New Window: %s", err->message);
+        g_clear_error(&err);
+    }
+}
 static void action_open_in_new_instance(GSimpleAction *a, GVariant *p, gpointer u) {
     (void)a;(void)p;(void)u;
     gchar *path = current_selection_or_word(); if (!path) return;
@@ -6316,6 +6332,7 @@ static const GActionEntry kAppActions[] = {
     { "get-php-help",        action_get_php_help,        NULL, NULL, NULL },
     { "wikipedia-search",    action_wikipedia_search,    NULL, NULL, NULL },
     { "open-in-new-instance",action_open_in_new_instance,NULL, NULL, NULL },
+    { "new-window",          action_new_window,          NULL, NULL, NULL },
     { "modify-shortcut-macro",action_modify_shortcut_macro,NULL,NULL, NULL },
     { "modify-shortcut-run", action_modify_shortcut_run, NULL, NULL, NULL },
     { "begin-end-select",    action_begin_end_select,    NULL, NULL, NULL },
@@ -7703,6 +7720,12 @@ static GMenuModel *build_menu_model(void)
     }
     g_menu_append_submenu(bar, "_Plugins", G_MENU_MODEL(plugins));
     g_object_unref(plugins);
+
+    /* Window (official build's layout: between Plugins and Help) */
+    GMenu *window = g_menu_new();
+    g_menu_append(window, "New Window", "app.new-window");
+    g_menu_append_submenu(bar, "_Window", G_MENU_MODEL(window));
+    g_object_unref(window);
 
     /* Help */
     GMenu *help = g_menu_new();
