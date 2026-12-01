@@ -747,10 +747,13 @@ static void setup_sci(GtkWidget *sci)
     /* P17 — match macOS Scintilla setup.
      *  SCI_SETACCESSIBILITY=1     — expose Scintilla to assistive tech.
      *  SCI_AUTOCSETMAXWIDTH=80    — cap autocomplete popup width.
-     *  SCI_SETBIDIRECTIONAL       — try R2L (LTR fallback if unsupported). */
+     * (An old line here sent SETBIDIRECTIONAL R2L "as a probe" — inert
+     * while the backend ignored the message, but Scintilla patch 0016 made
+     * it real and every view started right-aligned. Removed as upstream
+     * did in 3d114f2; this matters when linking the official patched
+     * libscintilla.so.) */
     sci_msg(sci, SCI_SETACCESSIBILITY, SC_ACCESSIBILITY_ENABLED, 0);
     sci_msg(sci, SCI_AUTOCSETMAXWIDTH, 80, 0);
-    sci_msg(sci, SCI_SETBIDIRECTIONAL, SC_BIDIRECTIONAL_R2L, 0);
     sci_msg(sci, SCI_SETTABWIDTH,        (uptr_t)g_prefs.tab_width,  0);
     sci_msg(sci, SCI_SETUSETABS,         (uptr_t)g_prefs.use_tabs,   0);
     sci_msg(sci, SCI_SETCARETLINEVISIBLE,(uptr_t)g_prefs.highlight_current_line, 0);
