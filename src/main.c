@@ -10010,8 +10010,14 @@ static void build_main_window(GtkApplication *app)
     }
     /* GAP-20 — the Plugins menu lists each loaded plugin's FuncItems;
      * they only exist after plugin_load_all, so rebuild the menubar. */
-    if (plugin_count() > 0)
+    if (plugin_count() > 0) {
         main_rebuild_menubar();
+        /* #31 — <PluginCommands> map (moduleName, internalID) to a cmdID,
+         * which only exists once the plugins are loaded. The call in
+         * on_startup runs while plugin_count() is still 0 and binds
+         * nothing, so stored plugin shortcuts were dead after launch. */
+        shortcutmap_apply_plugin_accels();
+    }
     /* G33 — fire NPPN_READY once plugins are loaded; GAP-88a — macOS
      * fires NPPN_TBMODIFICATION immediately after (toolbar-icon
      * registration window). */
