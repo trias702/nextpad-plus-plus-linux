@@ -27,7 +27,8 @@ OFFICIAL_DEB=$(realpath "${1:?official .deb}")
 SUFFIX=${2:?version suffix, e.g. lastfocus5}
 SRC=$(pwd)
 [ -f "$SRC/CMakeLists.txt" ] && [ -d "$SRC/src" ] || { echo "run from the source root" >&2; exit 1; }
-LIBXML_PC=${LIBXML_PC:-$HOME/.cache/npp-libxml2-static/2.12.10-aarch64/lib/pkgconfig}
+LIBXML_PC=${LIBXML_PC:-$HOME/.cache/npp-libxml2-static/2.12.10-$(uname -m)/lib/pkgconfig}
+MULTIARCH=$(gcc -print-multiarch)   # aarch64-linux-gnu, x86_64-linux-gnu, ...
 JOBS=${NPP_JOBS:-$(( $(nproc) > 12 ? 12 : $(nproc) ))}
 fail() { echo "FAIL: $*" >&2; exit 1; }
 step() { echo "── $*"; }
@@ -56,6 +57,11 @@ if ! grep -q 'scintilla_view_command_for_key' "$VIEW_H"; then
     sed -i 's|^G_END_DECLS|/* Exported by the official patched libscintilla.so (gtk4 patch 0018);\n * absent from the public header. Signature verified by disassembly. */\nint scintilla_view_command_for_key(ScintillaView *view, guint keyval, GdkModifierType state) SCINTILLA_NOEXCEPT;\n\nG_END_DECLS|' "$VIEW_H"
 fi
 grep -q 'int scintilla_view_command_for_key(ScintillaView' "$VIEW_H" || fail "command_for_key not declared"
+# ScintillaView.h includes generated headers that only the Scintilla makefile
+# writes (a fresh clone lacks them; the official lib is used, so `make shared`
+# never runs).
+make -s -C "$SRC/scintilla/gtk4" ScintillaEnums.h scintilla-marshal.h > /dev/null \
+    || fail "could not generate the Scintilla GObject headers"
 # Any other symbol the official app imports from the lib must be declared too.
 for sym in $(nm -D --undefined-only "$WORK/official/usr/bin/Nextpad++" | awk '{print $2}' | sed 's/@.*//' | sort -u); do
     if nm -D --defined-only "$OFF_LIB" | awk '{print $3}' | grep -qx "$sym"; then
@@ -82,14 +88,17 @@ RP=$(readelf -d "$BIN" | sed -n 's/.*(RUNPATH).*\[\(.*\)\]/\1/p')
 [ "$RP" = '$ORIGIN/../lib/nextpad-plus-plus' ] || fail "RUNPATH is '$RP'"
 cmp -s "$WORK/stage/usr/lib/nextpad-plus-plus/libscintilla.so" "$OFF_LIB" || fail "staged lib is not the official one"
 
+readelf -d "$BIN" | grep -q 'NEEDED.*\[libX11\.so' \
+    || fail "binary does not link libX11 (install libx11-dev: X11 features were compiled out)"
+
 # 5. Every undefined symbol must be defined by a NEEDED library.
 step "checking symbol resolution"
 DEFS="$WORK/defs.txt"; : > "$DEFS"
 for lib in $(readelf -d "$BIN" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p'); do
     p=$OFF_LIB
     [ "$lib" = libscintilla.so ] || p=$(/usr/bin/python3 -I -c 'import ctypes.util,sys,glob
-n=sys.argv[1]; c=glob.glob("/usr/lib/aarch64-linux-gnu/"+n)+glob.glob("/lib/aarch64-linux-gnu/"+n)
-print(c[0] if c else "")' "$lib")
+n,m=sys.argv[1],sys.argv[2]; c=glob.glob("/usr/lib/"+m+"/"+n)+glob.glob("/lib/"+m+"/"+n)
+print(c[0] if c else "")' "$lib" "$MULTIARCH")
     [ -n "$p" ] || fail "cannot locate NEEDED $lib"
     nm -D --defined-only "$p" | awk '{print $3}' | sed 's/@.*//' >> "$DEFS"
 done
