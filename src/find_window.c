@@ -852,7 +852,7 @@ static GtkWidget *build_find_tab(FW *w) {
     w->f_word = gtk_check_button_new_with_label("Match whole word only");
     w->f_case = gtk_check_button_new_with_label("Match case");
     w->f_wrap = gtk_check_button_new_with_label("Wrap around");
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(w->f_wrap), TRUE);
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(w->f_wrap), FALSE);
     npp_box_pack(GTK_BOX(opts), w->f_back, FALSE, 0);
     npp_box_pack(GTK_BOX(opts), w->f_word, FALSE, 0);
     npp_box_pack(GTK_BOX(opts), w->f_case, FALSE, 0);
@@ -915,7 +915,7 @@ static GtkWidget *build_replace_tab(FW *w) {
     w->r_word = gtk_check_button_new_with_label("Match whole word only");
     w->r_case = gtk_check_button_new_with_label("Match case");
     w->r_wrap = gtk_check_button_new_with_label("Wrap around");
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(w->r_wrap), TRUE);
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(w->r_wrap), FALSE);
     npp_box_pack(GTK_BOX(opts), w->r_back, FALSE, 0);
     npp_box_pack(GTK_BOX(opts), w->r_word, FALSE, 0);
     npp_box_pack(GTK_BOX(opts), w->r_case, FALSE, 0);
@@ -1097,7 +1097,7 @@ static GtkWidget *build_mark_tab(FW *w) {
     w->m_word          = gtk_check_button_new_with_label("Match whole word only");
     w->m_case          = gtk_check_button_new_with_label("Match case");
     w->m_wrap          = gtk_check_button_new_with_label("Wrap around");
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(w->m_wrap), TRUE);
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(w->m_wrap), FALSE);
     npp_box_pack(GTK_BOX(opts), w->m_bookmark_line, FALSE, 0);
     npp_box_pack(GTK_BOX(opts), w->m_purge, FALSE, 0);
     npp_box_pack(GTK_BOX(opts), w->m_back, FALSE, 0);

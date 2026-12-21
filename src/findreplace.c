@@ -592,7 +592,7 @@ static void build_dialog(GtkWidget *parent_window)
     s_chk_case = gtk_check_button_new_with_label(T("dlg.Find.1604", "Match case"));
     s_chk_word = gtk_check_button_new_with_label(T("dlg.Find.1603", "Whole word"));
     s_chk_wrap = gtk_check_button_new_with_label(T("dlg.Find.1606", "Wrap around"));
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(s_chk_wrap), TRUE);
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(s_chk_wrap), FALSE);
     npp_box_pack(GTK_BOX(opts_box), s_chk_case, FALSE, 0);
     npp_box_pack(GTK_BOX(opts_box), s_chk_word, FALSE, 0);
     npp_box_pack(GTK_BOX(opts_box), s_chk_wrap, FALSE, 0);
